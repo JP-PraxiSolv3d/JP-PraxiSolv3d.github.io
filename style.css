@@ -7,6 +7,23 @@
   --background: #ffffff;
   --panel: #f2f2f7;
   --line: #c6c6c8;
+  --panel-edge: transparent;
+  /* The sky stays a night sky in both appearances, like the app icon. Text on it is at 6.8:1 or better against its lightest part. */
+  --sky-edge: #0a1020;
+  --sky-mid: #16233f;
+  --sky-glow: #24365f;
+  --sky-text: #ffffff;
+  --sky-secondary: #c5cee0;
+  --sky-link: #9cc8ff;
+  --gold: #f4c368;
+  /* Side space inside the reading panel. Header, hero and footer text add the panel's 1px border so their left edges line up with it. */
+  --inset: 1rem;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --inset: 2rem;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -17,6 +34,7 @@
     --background: #000000;
     --panel: #1c1c1e;
     --line: #38383a;
+    --panel-edge: #2c3550;
   }
 }
 
@@ -49,7 +67,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--background);
+  padding: 0 6px;
+  background: var(--sky-edge);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   font-size: 1.0625rem;
@@ -75,28 +94,37 @@ body {
 .wrap {
   max-width: 42rem;
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding: 0 calc(var(--inset) + 1px);
+}
+
+/* A soft shadow in the sky's own color keeps small stars from reading as marks on the letters above them. */
+header.site,
+.hero,
+footer.site {
+  text-shadow: 0 0 8px var(--sky-edge);
 }
 
 header.site {
-  border-bottom: 1px solid var(--line);
+  color: var(--sky-text);
 }
 
+/* Flex wrapping, not a grid, so the pause switch moves under the name when large text leaves no room beside it. */
 header.site .wrap {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  gap: 0.25rem 1rem;
   padding-top: 0.75rem;
-  padding-bottom: 0.75rem;
+  padding-bottom: 1rem;
 }
 
 .brand {
+  margin-right: auto;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: var(--text);
+  color: var(--sky-text);
   text-decoration: none;
   font-weight: 600;
   font-size: 1.25rem;
@@ -107,6 +135,10 @@ header.site .wrap {
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 22%;
+}
+
+nav {
+  flex-basis: 100%;
 }
 
 nav ul {
@@ -123,18 +155,32 @@ nav a {
   align-items: center;
   min-height: 44px;
   padding: 0 0.75rem;
-  color: var(--link);
+  color: var(--sky-link);
 }
 
 nav a[aria-current="page"] {
-  color: var(--text);
+  color: var(--sky-text);
   font-weight: 600;
   text-decoration: none;
 }
 
-main.wrap {
-  padding-top: 2rem;
-  padding-bottom: 2.5rem;
+header.site a:focus-visible,
+footer.site a:focus-visible,
+.hero a:focus-visible {
+  outline-color: var(--sky-link);
+}
+
+.panel {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem var(--inset) 2.5rem;
+  background: var(--background);
+  border: 1px solid var(--panel-edge);
+  border-radius: 1.25rem;
+}
+
+.panel > :first-child {
+  margin-top: 0;
 }
 
 h1 {
@@ -235,16 +281,285 @@ a:focus-visible {
 }
 
 footer.site {
-  border-top: 1px solid var(--line);
-  color: var(--secondary);
+  color: var(--sky-secondary);
   font-size: 0.9375rem;
 }
 
+footer.site a {
+  color: var(--sky-link);
+}
+
 footer.site .wrap {
-  padding-top: 1.25rem;
+  padding-top: 1.5rem;
   padding-bottom: 2rem;
 }
 
 footer.site p {
   margin: 0 0 0.5rem;
+}
+
+/* The home page's opening, on the sky. */
+.hero {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0.5rem calc(var(--inset) + 1px) 2rem;
+  color: var(--sky-text);
+}
+
+.hero p {
+  color: var(--sky-secondary);
+  font-size: 1.1875rem;
+}
+
+.constellation {
+  display: block;
+  width: 10rem;
+  height: 10rem;
+  margin: 0 0 1.25rem;
+}
+
+/* Pause motion: a checkbox, so it works with no script. WCAG 2.2.2 asks for a way to stop motion that runs longer than 5 seconds. */
+.pause-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.pause {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--sky-secondary);
+  border-radius: 999px;
+  color: var(--sky-text);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pause::before {
+  content: "";
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid currentColor;
+  border-radius: 0.25rem;
+}
+
+.pause-input:checked + .pause::before {
+  content: "\2713";
+  display: grid;
+  place-items: center;
+  background: var(--sky-text);
+  color: var(--sky-edge);
+  border-color: var(--sky-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pause-input:focus-visible + .pause {
+  outline: 3px solid var(--sky-link);
+  outline-offset: 2px;
+}
+
+/* The moving sky behind every page. Only transform and opacity move, so the browser can move the layers without repainting them. */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse 120% 80% at 50% 30%, var(--sky-glow) 0%, var(--sky-mid) 45%, var(--sky-edge) 90%);
+}
+
+.stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-repeat: repeat;
+  will-change: transform;
+}
+
+/* Each layer is one tile larger than the screen and moves exactly one tile, so the loop has no visible jump. */
+.stars.far {
+  right: -512px;
+  bottom: -512px;
+  background-image: url("sky/stars-far.svg");
+  background-size: 512px 512px;
+  animation: drift-far 320s linear infinite;
+}
+
+.stars.near {
+  right: -768px;
+  bottom: -768px;
+  background-image: url("sky/stars-near.svg");
+  background-size: 768px 768px;
+  animation: drift-near 220s linear infinite;
+}
+
+@keyframes drift-far {
+  to { transform: translate3d(-512px, -512px, 0); }
+}
+
+@keyframes drift-near {
+  to { transform: translate3d(-768px, -768px, 0); }
+}
+
+.twinkle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.45);
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+.twinkle:nth-child(3) { top: 9%; left: 14%; animation-duration: 3.4s; }
+.twinkle:nth-child(4) { top: 18%; left: 82%; animation-duration: 5.2s; animation-delay: -1.3s; }
+.twinkle:nth-child(5) { top: 34%; left: 6%; animation-duration: 4.6s; animation-delay: -2.1s; }
+.twinkle:nth-child(6) { top: 41%; left: 93%; animation-duration: 3.8s; animation-delay: -0.6s; }
+.twinkle:nth-child(7) { top: 58%; left: 22%; animation-duration: 6.1s; animation-delay: -3.4s; }
+.twinkle:nth-child(8) { top: 66%; left: 71%; animation-duration: 4.2s; animation-delay: -1.9s; }
+.twinkle:nth-child(9) { top: 79%; left: 9%; animation-duration: 5.6s; animation-delay: -4.2s; }
+.twinkle:nth-child(10) { top: 87%; left: 88%; animation-duration: 3.6s; animation-delay: -2.7s; }
+.twinkle:nth-child(11) { top: 5%; left: 55%; animation-duration: 4.9s; animation-delay: -0.9s; background: var(--gold); box-shadow: 0 0 8px 3px rgba(244, 195, 104, 0.5); }
+.twinkle:nth-child(12) { top: 94%; left: 44%; animation-duration: 5.9s; animation-delay: -3.1s; }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+/* A shooting star crosses in about 1.4 seconds at the end of its cycle. The negative delays bring the first ones 5 and 14 seconds after the page opens; two cycle lengths keep later ones irregular. */
+.meteor {
+  position: absolute;
+  width: 8rem;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0), #ffffff);
+  opacity: 0;
+  transform-origin: 100% 50%;
+  animation: meteor 29s linear infinite;
+  animation-delay: -22.55s;
+}
+
+.meteor:nth-child(13) { top: 12%; left: 62%; }
+.meteor:nth-child(14) { top: 30%; left: 92%; animation-duration: 41s; animation-delay: -24.95s; }
+
+@keyframes meteor {
+  0% { opacity: 0; transform: rotate(150deg) translateX(0); }
+  95% { opacity: 0; transform: rotate(150deg) translateX(0); }
+  95.5% { opacity: 1; }
+  99% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(150deg) translateX(26rem); }
+}
+
+/* The home page's constellation draws itself once, then its center star glows. Its resting state is the finished drawing. */
+.constellation .line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw 2.2s ease-out both;
+}
+
+.constellation .line.branch {
+  animation-delay: 1.6s;
+  animation-duration: 0.8s;
+}
+
+.constellation .node {
+  animation: appear 0.5s ease-out both;
+}
+
+.constellation .node:nth-of-type(2) { animation-delay: 0.3s; }
+.constellation .node:nth-of-type(3) { animation-delay: 0.6s; }
+.constellation .node:nth-of-type(4) { animation-delay: 0.9s; }
+.constellation .node:nth-of-type(5) { animation-delay: 1.2s; }
+.constellation .node:nth-of-type(6) { animation-delay: 1.5s; }
+.constellation .node:nth-of-type(7) { animation-delay: 1.9s; }
+.constellation .node:nth-of-type(8) { animation-delay: 1.9s; }
+
+.constellation .glow {
+  animation: glow 4s ease-in-out 2.2s infinite;
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+@keyframes glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+body:has(.pause-input:checked) .sky *,
+body:has(.pause-input:checked) .constellation * {
+  animation-play-state: paused;
+}
+
+/* Browsers that cannot read the pause switch get a still sky. !important outranks the more specific rules that start each animation. */
+@supports not selector(:has(*)) {
+  .sky *,
+  .constellation * {
+    animation: none !important;
+  }
+
+  .pause,
+  .pause-input {
+    display: none;
+  }
+}
+
+/* With Reduce Motion on, the sky and the constellation stay still and the pause switch is not needed. */
+@media (prefers-reduced-motion: reduce) {
+  .sky *,
+  .constellation * {
+    animation: none !important;
+  }
+
+  .pause,
+  .pause-input {
+    display: none;
+  }
+}
+
+@media print {
+  body {
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .sky,
+  .pause,
+  .pause-input,
+  .skip {
+    display: none;
+  }
+
+  header.site,
+  .brand,
+  .hero,
+  .hero p,
+  footer.site,
+  footer.site a,
+  nav a,
+  nav a[aria-current="page"] {
+    color: #000000;
+  }
+
+  .panel {
+    border: 0;
+    padding: 0;
+  }
 }

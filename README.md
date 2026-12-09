@@ -3,7 +3,7 @@
 The website of PraxiSolv3D LLC, served with GitHub Pages at https://praxisolv3d.org/:
 
 - Company home page: https://praxisolv3d.org/
-- Galactary: Career Mapper support: https://praxisolv3d.org/galactary/
+- Galactary: Career Vault support: https://praxisolv3d.org/galactary/
 - Galactary privacy policy: https://praxisolv3d.org/galactary/privacy/
 - Galactary terms of use: https://praxisolv3d.org/galactary/terms/
 

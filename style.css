@@ -1,5 +1,7 @@
 /* One rem is 17px, the iPhone's body text size. Safari on iPhone and iPad takes the reader's own text size setting instead (see the @supports rule below), so every size here grows with it. Safari on a Mac sets that same font to 13px, so the rule asks for a touch screen too. */
+/* The page color sits on html, not body: body is a size container, and containment there stops its background becoming the canvas, which would paint it over the sky. */
 html {
+  background: var(--sky-edge);
   font-size: 106.25%;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -94,7 +96,6 @@ html {
 body {
   margin: 0;
   padding: 0 6px;
-  background: var(--sky-edge);
   color: var(--sky-text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   font-size: 1rem;
@@ -496,7 +497,7 @@ nav a[aria-current="page"] {
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
   margin: 1rem 0.5rem;
   padding: 1.375rem 0.5rem;
@@ -504,6 +505,13 @@ nav a[aria-current="page"] {
   background: var(--card);
   border: 1px solid var(--card-line);
   text-align: center;
+}
+
+/* Three across while each number and word fits; at the largest text sizes the band goes straight to one column instead of two and one. */
+@container (max-width: 16rem) {
+  .promise {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .promise::before {
@@ -1052,9 +1060,12 @@ body:has(.pause-input:checked) .reveal {
 }
 
 @media print {
+  html {
+    background: #ffffff;
+  }
+
   body {
     padding: 0;
-    background: #ffffff;
     color: #000000;
   }
 

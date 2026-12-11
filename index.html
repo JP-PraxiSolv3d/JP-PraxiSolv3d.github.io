@@ -39,19 +39,25 @@
     <div class="hero">
       <svg class="constellation" viewBox="220 220 1520 1520" width="160" height="160" aria-hidden="true" focusable="false">
         <defs>
-          <radialGradient id="gold-glow">
-            <stop offset="0.45" stop-color="#f4c368" stop-opacity="0.55"/>
-            <stop offset="1" stop-color="#f4c368" stop-opacity="0"/>
-          </radialGradient>
+          <linearGradient id="crossbar" gradientUnits="userSpaceOnUse" x1="1140.4" y1="1019.3" x2="1465.4" y2="1124.6">
+            <stop offset="0" stop-color="#F6C569"/>
+            <stop offset="0.55" stop-color="#ffffff"/>
+          </linearGradient>
         </defs>
         <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
           <path class="line" pathLength="1" stroke-width="44" d="M1300 335 L567 497 L360 972 L588 1457 L1160 1597 L1470 1123"/>
           <path class="line branch" pathLength="1" stroke-width="24" d="M1470 1123 L1650 1375"/>
           <path class="line branch" pathLength="1" stroke-width="24" d="M588 1457 L375 1677"/>
-          <path class="line branch" pathLength="1" stroke-width="40" stroke-opacity="0.85" d="M1470 1123 L1070 1015"/>
+          <path class="line branch" pathLength="1" stroke="url(#crossbar)" stroke-width="44" d="M1140.4 1019.3 L1470 1123"/>
         </g>
-        <circle class="glow" cx="1070" cy="1015" r="270" fill="url(#gold-glow)"/>
-        <circle cx="1070" cy="1015" r="142" fill="#f4c368"/>
+        <g class="star">
+          <path fill="#FFF1C9" fill-opacity="0.85" d="M965.4 533.6 L1012.6 962.5 L965.4 1391.5 L918.1 962.5Z M1139.8 788.1 L987.4 984.6 L790.9 1137 L943.3 940.5Z M1394.3 962.5 L965.4 1009.8 L536.5 962.5 L965.4 915.3Z M1139.8 1137 L943.3 984.6 L790.9 788.1 L987.4 940.5Z"/>
+          <circle cx="965.4" cy="962.5" r="204.8" fill="#F6C569"/>
+          <ellipse cx="899.7" cy="958.2" rx="24.7" ry="41" fill="#16203A"/>
+          <circle cx="907.8" cy="943.9" r="9" fill="#ffffff"/>
+          <ellipse cx="1031" cy="958.2" rx="24.7" ry="41" fill="#16203A"/>
+          <circle cx="1039.1" cy="943.9" r="9" fill="#ffffff"/>
+        </g>
         <g class="nodes" fill="#ffffff">
           <circle class="node" cx="1300" cy="335" r="95"/>
           <circle class="node" cx="567" cy="497" r="95"/>

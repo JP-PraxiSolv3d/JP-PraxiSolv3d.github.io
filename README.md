@@ -9,7 +9,7 @@ The website of PraxiSolv3D LLC, served with GitHub Pages at https://praxisolv3d.
 
 This repository holds only the website. The app's code is not here.
 
-The pages are plain HTML and one style sheet, with no scripts, cookies, analytics or outside requests, so GitHub Pages serves the files as they are (`.nojekyll`). Each page's Content Security Policy line allows only the site's own style sheet and pictures, so drawings are inline SVG and no page may use a script, a `style` attribute or a `data:` picture. `CNAME` names the custom domain. When a policy page changes, update its "Last updated" date; the privacy and terms pages also list their sections under "On this page", so add a new section there too.
+The pages are plain HTML and one style sheet, with no scripts, cookies, analytics or outside requests, so GitHub Pages serves the files as they are (`.nojekyll`). Each page's Content Security Policy line allows only the site's own style sheet and pictures, so drawings are inline SVG and no page may use a script, a `style` attribute or a `data:` picture. `CNAME` names the custom domain. When a policy page changes, update its "Last updated" date; the privacy and terms pages also list their sections under "On this page", so add a new section there too and update the section count beside that heading.
 
 The home page leads with Galactary: the guide-star G in a ring of four record stars, four drawn feature cards and the company card. The support, privacy and terms pages put their title on the sky and their words on a reading panel that follows the phone's light or dark setting. Text sizes follow the reader's iPhone text size setting in Safari.
 

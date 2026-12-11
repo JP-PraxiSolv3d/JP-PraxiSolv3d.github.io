@@ -1,11 +1,11 @@
-/* One rem is 17px, the iPhone's body text size. Safari on iPhone takes the reader's own text size setting instead (see the @supports rule below), so every size here grows with it. */
+/* One rem is 17px, the iPhone's body text size. Safari on iPhone and iPad takes the reader's own text size setting instead (see the @supports rule below), so every size here grows with it. Safari on a Mac sets that same font to 13px, so the rule asks for a touch screen too. */
 html {
   font-size: 106.25%;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
-@supports (font: -apple-system-body) {
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
   html {
     font: -apple-system-body;
   }
@@ -99,7 +99,10 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   font-size: 1rem;
   line-height: 1.55;
-  overflow-wrap: break-word;
+  /* anywhere, not break-word, so a long word or the email address can also narrow a flex or grid item at the largest text sizes instead of pushing the page sideways. */
+  overflow-wrap: anywhere;
+  /* Layouts below ask the page's own width in rem, which follows the reader's text size; a media query's rem stays 16px, so a wider layout could switch on without room for it at larger text. */
+  container-type: inline-size;
 }
 
 h1,
@@ -319,8 +322,8 @@ nav a[aria-current="page"] {
   mask-composite: intersect;
 }
 
-/* The glow spreads past the column only where the screen has room for it, so phones never scroll sideways. */
-@media (min-width: 50rem) {
+/* The glow spreads past the column only where the page has room for it, so it never makes the page scroll sideways. */
+@container (min-width: 47rem) {
   .hero::before {
     left: -2.5rem;
     right: -2.5rem;
@@ -452,7 +455,7 @@ nav a[aria-current="page"] {
   gap: 1rem;
 }
 
-@media (min-width: 48rem) {
+@container (min-width: 48rem) {
   .feature-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -493,7 +496,7 @@ nav a[aria-current="page"] {
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
   gap: 0.5rem;
   margin: 1rem 0.5rem;
   padding: 1.375rem 0.5rem;
@@ -680,7 +683,7 @@ nav a[aria-current="page"] {
   margin-bottom: 0;
 }
 
-/* "On this page": a closed list under the summary; from 64rem it moves to a column beside the panel and stays in view while you read. */
+/* "On this page": a closed list under the summary; where the page has room for the column and a 15rem list beside it, it moves beside the panel and stays in view while you read. */
 .toc-rail {
   margin: 0 0 0.5rem;
 }
@@ -696,6 +699,7 @@ nav a[aria-current="page"] {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  flex-wrap: wrap;
   min-height: 48px;
   padding: 0.375rem 1rem;
   cursor: pointer;
@@ -753,7 +757,7 @@ nav a[aria-current="page"] {
   border-top: 1px solid var(--line);
 }
 
-@media (min-width: 64rem) {
+@container (min-width: 58.5rem) {
   .legal .wrap,
   .legal .page-hero,
   .legal .panel {
@@ -828,10 +832,11 @@ footer.site .wrap {
 
 .foot-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.625rem;
 }
 
-@media (min-width: 30rem) {
+@container (min-width: 30rem) {
   .foot-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -1059,6 +1064,7 @@ body:has(.pause-input:checked) .reveal {
   .skip,
   .galaxy,
   .hero::before,
+  .feature .art,
   .toc-rail,
   .top {
     display: none;
@@ -1070,6 +1076,15 @@ body:has(.pause-input:checked) .reveal {
   .page-hero,
   .lede,
   .intro,
+  .eyebrow,
+  .trust li,
+  .btn,
+  .btn.primary,
+  .btn.ghost,
+  .feature p,
+  .promise span,
+  .company p,
+  .company a,
   .kicker,
   .updated,
   footer.site,

@@ -106,6 +106,14 @@ body {
   container-type: inline-size;
 }
 
+/* Only when the column holds fewer than about 16 characters' widths, which on a phone means one of the largest reader text sizes, does a long word that cannot fit get a hyphen at a dictionary break instead of the bare mid-word cut overflow-wrap would make; at ordinary sizes words are never hyphenated. Safari still needs the prefix. */
+@container (max-width: 16em) {
+  body > * {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+  }
+}
+
 h1,
 h2,
 h3 {

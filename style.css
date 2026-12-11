@@ -1,40 +1,65 @@
-/* Colors are the Pyxis app's own accent and secondary text values, each at 4.5:1 or better on its background. */
+/* One rem is 17px, the iPhone's body text size. Safari on iPhone and iPad takes the reader's own text size setting instead (see the @supports rule below), so every size here grows with it. Safari on a Mac sets that same font to 13px, so the rule asks for a touch screen too. */
+/* The page color sits on html, not body: body is a size container, and containment there stops its background becoming the canvas, which would paint it over the sky. */
+html {
+  background: var(--sky-edge);
+  font-size: 106.25%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+  }
+}
+
+/* Every text color is at 4.5:1 or better on the background it sits on, measured in both appearances. Gold is decoration only, never text. */
 :root {
   color-scheme: light dark;
+  /* The sky and the home page's cards stay night in both appearances, like the app icon. */
+  --sky-edge: #0a1020;
+  --sky-mid: #16233f;
+  --sky-glow: #24365f;
+  --sky-text: #f2f4f8;
+  --sky-secondary: #c2cce0;
+  --sky-link: #9cc8ff;
+  --gold: #f4c368;
+  --card: #111a2c;
+  --card-2: #1c2740;
+  --card-line: #25314b;
+  --card-link: #62abf8;
+  --button: #096ad2;
+  /* Reading panels follow the phone's light or dark setting. */
   --text: #000000;
   --secondary: #6c6c70;
   --link: #096ad2;
   --background: #ffffff;
-  --panel: #f2f2f7;
-  --line: #c6c6c8;
+  --tint: #eef5fe;
+  --line: #d8dbe3;
   --panel-edge: transparent;
-  /* The sky stays a night sky in both appearances, like the app icon. Text on it is at 6.8:1 or better against its lightest part. */
-  --sky-edge: #0a1020;
-  --sky-mid: #16233f;
-  --sky-glow: #24365f;
-  --sky-text: #ffffff;
-  --sky-secondary: #c5cee0;
-  --sky-link: #9cc8ff;
-  --gold: #f4c368;
-  /* Side space inside the reading panel. Header, hero and footer text add the panel's 1px border so their left edges line up with it. */
-  --inset: 1rem;
+  --star: #e0a140;
+  /* Strength of the hero's colored glow: 0 is off, 1 is bright. */
+  --glow: 0.6;
+  --column: 42rem;
+  --inset: min(1.125rem, 5vw);
 }
 
 @media (min-width: 48rem) {
   :root {
-    --inset: 2rem;
+    --inset: min(2rem, 5vw);
   }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #ffffff;
-    --secondary: #aeaeb2;
+    --text: #f2f4f8;
+    --secondary: #c2cce0;
     --link: #62abf8;
-    --background: #000000;
-    --panel: #1c1c1e;
-    --line: #38383a;
-    --panel-edge: #2c3550;
+    --background: #111a2c;
+    --tint: #1c2740;
+    --line: #25314b;
+    --panel-edge: #25314b;
+    --star: #f6c569;
   }
 }
 
@@ -43,14 +68,22 @@
     --secondary: #48484a;
     --link: #064b96;
     --line: #8e8e93;
+    --sky-secondary: #e1e6ef;
   }
 }
 
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
   :root {
-    --secondary: #c7c7cc;
-    --link: #76b6f9;
+    --secondary: #e1e6ef;
+    --link: #8cc2fa;
     --line: #8e8e93;
+  }
+}
+
+/* Pages cross-fade as you move between them. Browsers without view transitions simply load the next page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
 }
 
@@ -60,24 +93,65 @@
   box-sizing: border-box;
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
-
 body {
   margin: 0;
   padding: 0 6px;
-  background: var(--sky-edge);
-  color: var(--text);
+  color: var(--sky-text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
-  font-size: 1.0625rem;
+  font-size: 1rem;
   line-height: 1.55;
-  overflow-wrap: break-word;
+  /* anywhere, not break-word, so a long word or the email address can also narrow a flex or grid item at the largest text sizes instead of pushing the page sideways. */
+  overflow-wrap: anywhere;
+  /* Layouts below ask the page's own width in rem, which follows the reader's text size; a media query's rem stays 16px, so a wider layout could switch on without room for it at larger text. */
+  container-type: inline-size;
+}
+
+/* Only when the column is narrower than 16em, about 30 characters of body text, which on a phone means one of the largest reader text sizes, does a long word that cannot fit get a hyphen at a dictionary break instead of the bare mid-word cut overflow-wrap would make; at ordinary sizes words are never hyphenated. Safari still needs the prefix. */
+@container (max-width: 16em) {
+  body > * {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+  }
+
+  /* A hyphen inside the email address would be copied as part of it, so the address keeps the bare break. */
+  a[href^="mailto:"] {
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 1rem;
+}
+
+li {
+  margin-bottom: 0.375rem;
+}
+
+a {
+  color: var(--sky-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--sky-link);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
 }
 
 .skip {
   position: absolute;
+  z-index: 2;
   left: 1rem;
   top: -10rem;
   padding: 0.75rem 1rem;
@@ -92,7 +166,7 @@ body {
 }
 
 .wrap {
-  max-width: 42rem;
+  max-width: var(--column);
   margin: 0 auto;
   padding: 0 calc(var(--inset) + 1px);
 }
@@ -100,12 +174,9 @@ body {
 /* A soft shadow in the sky's own color keeps small stars from reading as marks on the letters above them. */
 header.site,
 .hero,
+.page-hero,
 footer.site {
   text-shadow: 0 0 8px var(--sky-edge);
-}
-
-header.site {
-  color: var(--sky-text);
 }
 
 /* Flex wrapping, not a grid, so the pause switch moves under the name when large text leaves no room beside it. */
@@ -113,27 +184,26 @@ header.site .wrap {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
+  gap: 0.25rem 0.75rem;
   padding-top: 0.75rem;
-  padding-bottom: 1rem;
+  padding-bottom: 0.25rem;
 }
 
 .brand {
   margin-right: auto;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.625rem;
+  min-height: 44px;
   color: var(--sky-text);
   text-decoration: none;
-  font-weight: 600;
-  font-size: 1.25rem;
-  min-height: 44px;
+  font-weight: 700;
+  font-size: min(1.125rem, 7vw);
 }
 
 .brand img {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: min(2.25rem, 11vw);
+  height: min(2.25rem, 11vw);
   border-radius: 22%;
 }
 
@@ -144,178 +214,31 @@ nav {
 nav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.25rem;
-  margin: 0 -0.75rem;
+  gap: 0.25rem;
+  margin: 0 -0.25rem;
   padding: 0;
   list-style: none;
+}
+
+nav li {
+  margin: 0;
 }
 
 nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 0.75rem;
+  padding: 0 min(0.875rem, 3.5vw);
+  border-radius: 999px;
   color: var(--sky-link);
+  font-size: min(0.9412rem, 6vw);
 }
 
 nav a[aria-current="page"] {
+  background: rgba(242, 244, 248, 0.12);
   color: var(--sky-text);
   font-weight: 600;
   text-decoration: none;
-}
-
-header.site a:focus-visible,
-footer.site a:focus-visible,
-.hero a:focus-visible {
-  outline-color: var(--sky-link);
-}
-
-.panel {
-  max-width: 42rem;
-  margin: 0 auto;
-  padding: 2rem var(--inset) 2.5rem;
-  background: var(--background);
-  border: 1px solid var(--panel-edge);
-  border-radius: 1.25rem;
-}
-
-.panel > :first-child {
-  margin-top: 0;
-}
-
-h1 {
-  font-size: 2rem;
-  line-height: 1.2;
-  margin: 0 0 0.5rem;
-}
-
-h2 {
-  font-size: 1.375rem;
-  line-height: 1.3;
-  margin: 2.25rem 0 0.5rem;
-}
-
-h3 {
-  font-size: 1.0625rem;
-  line-height: 1.4;
-  margin: 1.5rem 0 0.25rem;
-}
-
-p,
-ul,
-ol {
-  margin: 0 0 1rem;
-}
-
-li {
-  margin-bottom: 0.375rem;
-}
-
-a {
-  color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
-
-a:focus-visible {
-  outline: 3px solid var(--link);
-  outline-offset: 2px;
-  border-radius: 0.25rem;
-}
-
-.updated {
-  color: var(--secondary);
-  margin-bottom: 1.5rem;
-}
-
-.summary {
-  background: var(--panel);
-  border-radius: 0.75rem;
-  padding: 1rem 1.25rem;
-  margin: 1.5rem 0;
-}
-
-.summary > :last-child {
-  margin-bottom: 0;
-}
-
-.contact {
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-
-.app {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-.app img {
-  flex: none;
-  width: 4rem;
-  height: 4rem;
-  border-radius: 22%;
-}
-
-.app h3 {
-  margin-top: 0;
-}
-
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-  padding: 0;
-  list-style: none;
-}
-
-.links li {
-  margin: 0;
-}
-
-.links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-
-footer.site {
-  color: var(--sky-secondary);
-  font-size: 0.9375rem;
-}
-
-footer.site a {
-  color: var(--sky-link);
-}
-
-footer.site .wrap {
-  padding-top: 1.5rem;
-  padding-bottom: 2rem;
-}
-
-footer.site p {
-  margin: 0 0 0.5rem;
-}
-
-/* The home page's opening, on the sky. */
-.hero {
-  max-width: 42rem;
-  margin: 0 auto;
-  padding: 0.5rem calc(var(--inset) + 1px) 2rem;
-  color: var(--sky-text);
-}
-
-.hero p {
-  color: var(--sky-secondary);
-  font-size: 1.1875rem;
-}
-
-.constellation {
-  display: block;
-  width: 10rem;
-  height: 10rem;
-  margin: 0 0 1.25rem;
 }
 
 /* Pause motion: a checkbox, so it works with no script. WCAG 2.2.2 asks for a way to stop motion that runs longer than 5 seconds. */
@@ -328,16 +251,15 @@ footer.site p {
 }
 
 .pause {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0 0.875rem;
+  padding: 0.25rem min(0.875rem, 3.5vw);
   border: 1px solid var(--sky-secondary);
   border-radius: 999px;
   color: var(--sky-text);
-  font-size: 0.9375rem;
+  font-size: min(0.8824rem, 6vw);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -346,8 +268,8 @@ footer.site p {
 .pause::before {
   content: "";
   flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 0.95em;
+  height: 0.95em;
   border: 2px solid currentColor;
   border-radius: 0.25rem;
 }
@@ -367,6 +289,608 @@ footer.site p {
 .pause-input:focus-visible + .pause {
   outline: 3px solid var(--sky-link);
   outline-offset: 2px;
+}
+
+/* Headings stop growing at a share of the screen width, so a long word still fits on a phone at the largest text sizes; they never drop below body text. The header's name, links and Pause motion and the side insets stop growing the same way, so the largest text sizes keep the words whole and the reading column wide. */
+.hero h1 {
+  font-size: max(1rem, min(2.1176rem, 11vw));
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+}
+
+.page-hero h1 {
+  font-size: max(1rem, min(2rem, 10.5vw));
+  line-height: 1.12;
+  margin: 0 0 0.625rem;
+}
+
+/* Home page */
+
+.home {
+  display: block;
+  max-width: var(--column);
+  margin: 0 auto;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding: 0.25rem calc(var(--inset) + 1px) 2.25rem;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -7rem 0 -2.5rem;
+  opacity: var(--glow);
+  pointer-events: none;
+  background:
+    radial-gradient(42% 26% at 82% 16%, rgba(98, 171, 248, 0.42), transparent 70%),
+    radial-gradient(48% 30% at 8% 34%, rgba(150, 110, 255, 0.34), transparent 72%),
+    radial-gradient(40% 24% at 50% 30%, rgba(246, 197, 105, 0.22), transparent 70%);
+  /* The glows are wider than their box; fading the box's sides and foot keeps their cut edges from showing. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent), linear-gradient(to bottom, #000 60%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent), linear-gradient(to bottom, #000 60%, transparent);
+  mask-composite: intersect;
+}
+
+/* The glow spreads past the column only where the page has room for it, so it never makes the page scroll sideways. */
+@container (min-width: 47rem) {
+  .hero::before {
+    left: -2.5rem;
+    right: -2.5rem;
+  }
+}
+
+.eyebrow {
+  display: inline-block;
+  margin: 0.375rem 0 0.25rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid rgba(194, 204, 224, 0.45);
+  border-radius: 1.25em;
+  color: var(--sky-secondary);
+  font-size: 0.8235rem;
+}
+
+.galaxy {
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
+  margin: 0.375rem auto 0.5rem;
+  overflow: visible;
+}
+
+/* The four record stars circle the G once every two minutes. */
+.galaxy .orbit {
+  transform-origin: 160px 160px;
+  transform-box: view-box;
+  animation: spin 120s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.lede {
+  color: var(--sky-secondary);
+  font-size: 1.0588rem;
+  line-height: 1.5;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 1.25rem 0 1.125rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.375rem 1.375rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9412rem;
+  text-align: center;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+.btn.primary {
+  background: var(--button);
+  color: #ffffff;
+}
+
+.btn.primary:focus-visible {
+  outline-color: var(--sky-link);
+}
+
+.btn.ghost {
+  border: 1px solid rgba(194, 204, 224, 0.6);
+  color: var(--sky-text);
+}
+
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trust li {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 1.25em;
+  background: rgba(17, 26, 44, 0.85);
+  border: 1px solid var(--card-line);
+  color: var(--sky-secondary);
+  font-size: 0.8235rem;
+  text-shadow: none;
+}
+
+.trust li::before,
+.panel h2::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+.features {
+  padding: 0.5rem 0.5rem;
+  scroll-margin-top: 0.5rem;
+}
+
+.features > h2 {
+  font-size: max(1rem, min(1.5294rem, 8vw));
+  line-height: 1.2;
+  margin: 0.5rem 0.375rem;
+}
+
+.intro {
+  color: var(--sky-secondary);
+  margin: 0 0.375rem 1.25rem;
+  text-shadow: 0 0 8px var(--sky-edge);
+}
+
+.feature-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@container (min-width: 48rem) {
+  .feature-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.feature {
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  overflow: hidden;
+}
+
+.feature .art {
+  background: linear-gradient(180deg, #0b1222, #111a2c);
+  border-bottom: 1px solid var(--card-line);
+  padding: 0.5rem 0.375rem 0.25rem;
+}
+
+.feature .art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.feature h3 {
+  font-size: max(1rem, min(1.2353rem, 7vw));
+  line-height: 1.25;
+  margin: 1rem var(--inset) 0.375rem;
+}
+
+.feature p {
+  color: var(--sky-secondary);
+  margin: 0 var(--inset) 1.25rem;
+}
+
+.promise {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0.5rem;
+  padding: 1.375rem 0.5rem;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  text-align: center;
+}
+
+/* Three across while each number and word fits; at the largest text sizes the band goes straight to one column instead of two and one. */
+@container (max-width: 16rem) {
+  .promise {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.promise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--glow);
+  background: radial-gradient(60% 80% at 50% 0%, rgba(98, 171, 248, 0.22), transparent 70%);
+}
+
+.promise p {
+  margin: 0;
+}
+
+.promise b {
+  display: block;
+  font-size: 2.7rem;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.promise span {
+  display: block;
+  margin-top: 0.375rem;
+  color: var(--sky-secondary);
+  font-size: 0.8824rem;
+}
+
+.company {
+  margin: 0 0.5rem 0.5rem;
+  padding: 1.25rem var(--inset) 0.375rem;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+}
+
+.company h2 {
+  font-size: max(1rem, min(1.2353rem, 7vw));
+  margin: 0 0 0.5rem;
+}
+
+.company p {
+  color: var(--sky-secondary);
+}
+
+.company a {
+  color: var(--card-link);
+}
+
+.company a:focus-visible {
+  outline-color: var(--card-link);
+}
+
+/* Support, privacy and terms pages: the title on the sky, the words on a reading panel. */
+
+.reading {
+  display: block;
+}
+
+.page-hero,
+.panel {
+  max-width: var(--column);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.page-hero {
+  padding: 0.875rem calc(var(--inset) + 1px) 1.5rem;
+}
+
+.hero-icon {
+  display: block;
+  width: min(4rem, 20vw);
+  height: min(4rem, 20vw);
+  border-radius: 22%;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.kicker {
+  color: var(--sky-secondary);
+  font-size: 0.8824rem;
+  margin: 0.375rem 0;
+}
+
+.updated {
+  display: inline-block;
+  margin: 0.125rem 0 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 1.25em;
+  border: 1px solid rgba(194, 204, 224, 0.45);
+  color: var(--sky-secondary);
+  font-size: 0.8235rem;
+}
+
+.panel {
+  position: relative;
+  padding: 1.5rem var(--inset) 1.25rem;
+  background: var(--background);
+  color: var(--text);
+  border: 1px solid var(--panel-edge);
+  border-radius: 24px;
+}
+
+.panel > :first-child {
+  margin-top: 0;
+}
+
+.panel a {
+  color: var(--link);
+}
+
+.panel a:focus-visible {
+  outline-color: var(--link);
+}
+
+.panel h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  font-size: max(1rem, min(1.2941rem, 7vw));
+  line-height: 1.25;
+  margin: 2rem 0 0.625rem;
+  padding-top: 1.375rem;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 0.75rem;
+}
+
+.panel h2::before {
+  width: 12px;
+  height: 12px;
+  background: var(--star);
+  transform: translateY(1px);
+}
+
+.panel h3 {
+  font-size: max(1rem, min(1.0588rem, 6vw));
+  line-height: 1.35;
+  margin: 1.375rem 0 0.375rem;
+  scroll-margin-top: 0.75rem;
+}
+
+.panel ul {
+  padding-left: 1.25rem;
+}
+
+.panel li {
+  margin-bottom: 0.5rem;
+}
+
+.panel li::marker {
+  color: var(--secondary);
+}
+
+.summary {
+  position: relative;
+  background: var(--tint);
+  border-radius: 16px;
+  padding: 1rem var(--inset) 1rem min(3.125rem, 14vw);
+  margin: 1.25rem 0;
+}
+
+/* A shield in the guide star's gold marks the short version. */
+.summary::before {
+  content: "";
+  position: absolute;
+  left: min(1rem, 4.5vw);
+  top: 1.125rem;
+  width: 22px;
+  height: 25px;
+  background: var(--star);
+  clip-path: polygon(50% 0, 100% 16%, 100% 52%, 50% 100%, 0 52%, 0 16%);
+}
+
+.summary > :last-child {
+  margin-bottom: 0;
+}
+
+/* "On this page": a closed list under the summary; where the page has room for the column and a 15rem list beside it, it moves beside the panel and stays in view while you read. */
+.toc-rail {
+  margin: 0 0 0.5rem;
+}
+
+.toc {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--background);
+  color: var(--text);
+}
+
+.toc summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  min-height: 48px;
+  padding: 0.375rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.toc summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-left: 0.5rem;
+  border-right: 2px solid var(--secondary);
+  border-bottom: 2px solid var(--secondary);
+  transform: rotate(45deg) translateY(-3px);
+}
+
+.toc[open] summary::after {
+  transform: rotate(-135deg);
+}
+
+.toc summary:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+
+.toc .count {
+  margin-left: auto;
+  color: var(--secondary);
+  font-weight: 400;
+  font-size: 0.8235rem;
+}
+
+.toc ol {
+  margin: 0;
+  padding: 0 0.5rem 0.5rem;
+  list-style: none;
+}
+
+.toc li {
+  margin: 0;
+}
+
+.toc a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+@container (min-width: 58.5rem) {
+  .legal .wrap,
+  .legal .page-hero,
+  .legal .panel {
+    margin-left: max(0px, calc((100% - var(--column) - 16.5rem) / 2));
+  }
+
+  .toc-rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(100% + 1.5rem);
+    width: 15rem;
+    margin: 0;
+  }
+
+  .toc {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+.top {
+  margin: 1.75rem 0 0;
+}
+
+.top a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.contact a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.5rem 1.125rem;
+  border-radius: 16px;
+  background: var(--tint);
+  font-size: 1.0588rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.contact svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+/* Each support question sits on a card of its own. */
+.qa {
+  margin: 0 0 0.75rem;
+  padding: 0.875rem var(--inset) 0.125rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.qa h3 {
+  margin-top: 0;
+}
+
+footer.site {
+  color: var(--sky-secondary);
+  font-size: 0.8824rem;
+}
+
+footer.site .wrap {
+  padding-top: 1.375rem;
+  padding-bottom: 1.875rem;
+}
+
+.foot-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+}
+
+@container (min-width: 30rem) {
+  .foot-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.foot-h {
+  color: var(--sky-text);
+  font-weight: 700;
+  margin: 0;
+}
+
+footer.site ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.125rem;
+  margin: 0 0 0.375rem;
+  padding: 0;
+  list-style: none;
+}
+
+footer.site li {
+  margin: 0;
+}
+
+footer.site li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.foot-note {
+  margin: 0.375rem 0 0;
 }
 
 /* The moving sky behind every page. Only transform and opacity move, so the browser can move the layers without repainting them. */
@@ -494,15 +1018,37 @@ footer.site p {
   from { opacity: 0; }
 }
 
+/* Home page sections rise into place as they scroll into view, driven by scrolling alone. Browsers without scroll-driven animations show them in place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(28px); }
+}
+
 body:has(.pause-input:checked) .sky *,
-body:has(.pause-input:checked) .constellation * {
+body:has(.pause-input:checked) .constellation *,
+body:has(.pause-input:checked) .orbit {
   animation-play-state: paused;
 }
 
-/* Browsers that cannot read the pause switch get a still sky. !important outranks the more specific rules that start each animation. */
+body:has(.pause-input:checked) .reveal {
+  animation: none;
+}
+
+/* Browsers that cannot read the pause switch get a still page. !important outranks the more specific rules that start each animation. */
 @supports not selector(:has(*)) {
   .sky *,
-  .constellation * {
+  .constellation *,
+  .orbit,
+  .reveal {
     animation: none !important;
   }
 
@@ -512,10 +1058,12 @@ body:has(.pause-input:checked) .constellation * {
   }
 }
 
-/* With Reduce Motion on, the sky and the constellation stay still and the pause switch is not needed. */
+/* With Reduce Motion on, everything stays still and the pause switch is not needed. */
 @media (prefers-reduced-motion: reduce) {
   .sky *,
-  .constellation * {
+  .constellation *,
+  .orbit,
+  .reveal {
     animation: none !important;
   }
 
@@ -526,27 +1074,51 @@ body:has(.pause-input:checked) .constellation * {
 }
 
 @media print {
+  html {
+    background: #ffffff;
+  }
+
   body {
     padding: 0;
-    background: #ffffff;
+    color: #000000;
   }
 
   .sky,
   .pause,
   .pause-input,
-  .skip {
+  .skip,
+  .galaxy,
+  .hero::before,
+  .feature .art,
+  .toc-rail,
+  .top {
     display: none;
   }
 
   header.site,
   .brand,
   .hero,
-  .hero p,
+  .page-hero,
+  .lede,
+  .intro,
+  .eyebrow,
+  .trust li,
+  .btn,
+  .btn.primary,
+  .btn.ghost,
+  .feature p,
+  .promise span,
+  .company p,
+  .company a,
+  .kicker,
+  .updated,
   footer.site,
   footer.site a,
+  .foot-h,
   nav a,
   nav a[aria-current="page"] {
     color: #000000;
+    text-shadow: none;
   }
 
   .panel {

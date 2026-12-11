@@ -462,7 +462,7 @@ footer.site p {
   100% { opacity: 0; transform: rotate(150deg) translateX(26rem); }
 }
 
-/* The home page's constellation draws itself once, then its center star glows. Its resting state is the finished drawing. */
+/* The home page's constellation draws itself once, with the guide star at the G's center. Its resting state is the finished drawing. */
 .constellation .line {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
@@ -486,21 +486,12 @@ footer.site p {
 .constellation .node:nth-of-type(7) { animation-delay: 1.9s; }
 .constellation .node:nth-of-type(8) { animation-delay: 1.9s; }
 
-.constellation .glow {
-  animation: glow 4s ease-in-out 2.2s infinite;
-}
-
 @keyframes draw {
   from { stroke-dashoffset: 1; }
 }
 
 @keyframes appear {
   from { opacity: 0; }
-}
-
-@keyframes glow {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
 }
 
 body:has(.pause-input:checked) .sky *,

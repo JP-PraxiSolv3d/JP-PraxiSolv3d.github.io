@@ -1234,3 +1234,120 @@ body:has(.pause-input:checked) .reveal {
     margin-bottom: 0.25rem;
   }
 }
+
+/* The guide star on the move: CSS only, no script. A small fixed star fades in once the hero scrolls away and sways down the right edge as the page scrolls. While the reader stays, it blinks, glances and hops with a twirl on cycles of 6.1, 9.7 and 13.3 seconds, which rarely line up. Taps pass through it. Reduce Motion, print and browsers without scroll-driven animations (Safari before 26) never show it; Pause motion stops it. */
+.guide {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .guide {
+      display: block;
+      position: fixed;
+      top: 0;
+      right: 4px;
+      width: 38px;
+      height: 38px;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      animation: guide-fade linear both;
+      animation-timeline: scroll(root);
+      animation-range: 40vh 90vh;
+    }
+
+    .guide-path {
+      width: 100%;
+      height: 100%;
+      animation: guide-path linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .guide-hop {
+      width: 100%;
+      height: 100%;
+      animation: guide-hop 13.3s ease-in-out infinite;
+    }
+
+    .guide svg {
+      display: block;
+      overflow: visible;
+    }
+
+    .guide-rays {
+      transform-box: view-box;
+      animation: guide-rays linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .guide-eyes {
+      animation: guide-eyes linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .guide-look {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: guide-blink 6.1s infinite, guide-glance 9.7s ease-in-out infinite;
+    }
+
+    /* On wide screens the star travels in the margin beside the reading column. */
+    @container (min-width: 52rem) {
+      .guide {
+        right: auto;
+        left: calc(50% + var(--column) / 2 + 1.5rem);
+        width: 52px;
+        height: 52px;
+      }
+    }
+
+    body:has(.pause-input:checked) .guide * {
+      animation-play-state: paused;
+    }
+  }
+}
+
+@supports not selector(:has(*)) {
+  .guide {
+    display: none !important;
+  }
+}
+
+@keyframes guide-fade {
+  to { opacity: 1; }
+}
+
+@keyframes guide-path {
+  0% { transform: translate(0, 20vh); }
+  25% { transform: translate(-14px, 35vh); }
+  50% { transform: translate(0, 50vh); }
+  75% { transform: translate(-14px, 65vh); }
+  100% { transform: translate(0, 80vh); }
+}
+
+@keyframes guide-rays {
+  to { transform: rotate(360deg); }
+}
+
+/* It looks down the page while it travels, then up at the reader at the end. */
+@keyframes guide-eyes {
+  0%, 85% { transform: translate(0, 3px); }
+  100% { transform: translate(0, -2px); }
+}
+
+@keyframes guide-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+
+@keyframes guide-glance {
+  0%, 60%, 100% { translate: 0 0; }
+  68%, 80% { translate: -4px 0; }
+}
+
+@keyframes guide-hop {
+  0%, 88%, 100% { transform: translateY(0) rotate(0); }
+  93% { transform: translateY(-14px) rotate(180deg); }
+  97% { transform: translateY(0) rotate(360deg); }
+}

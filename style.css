@@ -202,9 +202,8 @@ header.site .wrap {
 }
 
 .brand img {
-  width: min(2.25rem, 11vw);
+  width: auto;
   height: min(2.25rem, 11vw);
-  border-radius: 22%;
 }
 
 nav {
@@ -363,7 +362,7 @@ nav a[aria-current="page"] {
   overflow: visible;
 }
 
-/* The four record stars circle the G once every two minutes. */
+/* The four record stars circle the Tektite logo once every two minutes. */
 .galaxy .orbit {
   transform-origin: 160px 160px;
   transform-box: view-box;
@@ -600,9 +599,8 @@ nav a[aria-current="page"] {
 
 .hero-icon {
   display: block;
-  width: min(4rem, 20vw);
+  width: auto;
   height: min(4rem, 20vw);
-  border-radius: 22%;
   margin: 0.25rem 0 0.75rem;
 }
 
@@ -986,38 +984,6 @@ footer.site li a {
   100% { opacity: 0; transform: rotate(150deg) translateX(26rem); }
 }
 
-/* The home page's constellation draws itself once, with the guide star at the G's center. Its resting state is the finished drawing. */
-.constellation .line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: draw 2.2s ease-out both;
-}
-
-.constellation .line.branch {
-  animation-delay: 1.6s;
-  animation-duration: 0.8s;
-}
-
-.constellation .node {
-  animation: appear 0.5s ease-out both;
-}
-
-.constellation .node:nth-of-type(2) { animation-delay: 0.3s; }
-.constellation .node:nth-of-type(3) { animation-delay: 0.6s; }
-.constellation .node:nth-of-type(4) { animation-delay: 0.9s; }
-.constellation .node:nth-of-type(5) { animation-delay: 1.2s; }
-.constellation .node:nth-of-type(6) { animation-delay: 1.5s; }
-.constellation .node:nth-of-type(7) { animation-delay: 1.9s; }
-.constellation .node:nth-of-type(8) { animation-delay: 1.9s; }
-
-@keyframes draw {
-  from { stroke-dashoffset: 1; }
-}
-
-@keyframes appear {
-  from { opacity: 0; }
-}
-
 /* Home page sections rise into place as they scroll into view, driven by scrolling alone. Browsers without scroll-driven animations show them in place. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -1034,7 +1000,6 @@ footer.site li a {
 }
 
 body:has(.pause-input:checked) .sky *,
-body:has(.pause-input:checked) .constellation *,
 body:has(.pause-input:checked) .orbit {
   animation-play-state: paused;
 }
@@ -1046,7 +1011,6 @@ body:has(.pause-input:checked) .reveal {
 /* Browsers that cannot read the pause switch get a still page. !important outranks the more specific rules that start each animation. */
 @supports not selector(:has(*)) {
   .sky *,
-  .constellation *,
   .orbit,
   .reveal {
     animation: none !important;
@@ -1061,7 +1025,6 @@ body:has(.pause-input:checked) .reveal {
 /* With Reduce Motion on, everything stays still and the pause switch is not needed. */
 @media (prefers-reduced-motion: reduce) {
   .sky *,
-  .constellation *,
   .orbit,
   .reveal {
     animation: none !important;
@@ -1124,6 +1087,16 @@ body:has(.pause-input:checked) .reveal {
   .panel {
     border: 0;
     padding: 0;
+  }
+
+  /* The logo is drawn for night backgrounds, so on paper it keeps a night panel. */
+  .brand img,
+  .hero-icon {
+    box-sizing: content-box;
+    padding: 0.25rem;
+    border-radius: 22%;
+    background: #060A14;
+    print-color-adjust: exact;
   }
 }
 
@@ -1419,7 +1392,7 @@ html:has(.pause-input:checked) { scroll-behavior: auto; }
 @keyframes heading-star { 0% { opacity: 0.25; scale: 0.3; rotate: -90deg; } 70% { opacity: 1; scale: 1.4; } 100% { scale: 1; rotate: 0deg; } }
 
 /* Pause motion and browsers without :has() show every drawing finished. */
-body:has(.pause-input:checked) :is(.bell, .due, .tl-line, .cl, .tl-star, .tl-years, .fly, .stop, .block, .more-grid svg, .galaxy .star, .galaxy .line),
+body:has(.pause-input:checked) :is(.bell, .due, .tl-line, .cl, .tl-star, .tl-years, .fly, .stop, .block, .more-grid svg),
 body:has(.pause-input:checked) .panel h2::before {
   animation: none;
 }

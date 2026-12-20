@@ -1127,7 +1127,7 @@ body:has(.pause-input:checked) .reveal {
   }
 }
 
-/* Coming soon line in the hero: not a link until Galactary is on the App Store. */
+/* Coming soon line in the hero: not a link until Tektite is on the App Store. */
 .soon {
   display: flex;
   flex-wrap: wrap;

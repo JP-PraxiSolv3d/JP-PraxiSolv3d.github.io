@@ -1351,3 +1351,111 @@ body:has(.pause-input:checked) .reveal {
   93% { transform: translateY(-14px) rotate(180deg); }
   97% { transform: translateY(0) rotate(360deg); }
 }
+
+/* ===== Scroll and tap motion ===== */
+
+/* In-page links glide instead of jumping. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+html:has(.pause-input:checked) { scroll-behavior: auto; }
+
+/* Sky depth: near stars slide a little faster than far ones as you scroll. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stars.near {
+      bottom: -928px;
+      animation: drift-near 220s linear infinite, depth-near linear both;
+      animation-timeline: auto, scroll(root);
+    }
+  }
+}
+@keyframes depth-near { to { translate: 0 -160px; } }
+
+
+/* The two travelling dots exist only while they move. */
+.fly, .stop { opacity: 0; }
+
+/* Feature drawings act out their words, scrubbed by scrolling; More inside stars spin into place; section heading stars grow and light. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .feature .art { view-timeline: --art; }
+    .bell { transform-box: view-box; transform-origin: 44px 144px; animation: bell linear both; animation-timeline: --art; animation-range: cover 20% cover 45%; }
+    .due { animation: due linear both; animation-timeline: --art; animation-range: cover 15% cover 40%; }
+    .tl-line, .cl { stroke-dasharray: 1; animation: line-draw linear both; animation-timeline: --art; }
+    .tl-line { animation-range: cover 10% cover 40%; }
+    .tl-star, .tl-years { animation: light linear both; animation-timeline: --art; }
+    .tl-0 { animation-range: cover 10% cover 16%; }
+    .tl-1 { animation-range: cover 18% cover 24%; }
+    .tl-2 { animation-range: cover 26% cover 32%; }
+    .tl-3 { animation-range: cover 34% cover 40%; }
+    .tl-years { animation-range: cover 38% cover 45%; }
+    .cl-1 { animation-range: cover 10% cover 18%; }
+    .cl-2 { animation-range: cover 17% cover 25%; }
+    .cl-3 { animation-range: cover 24% cover 32%; }
+    .cl-4 { animation-range: cover 31% cover 39%; }
+    .cl-5 { animation-range: cover 38% cover 46%; }
+    .fly { animation: fly linear both; animation-timeline: --art; animation-range: cover 12% cover 42%; }
+    .stop { animation: stop linear both; animation-timeline: --art; animation-range: cover 18% cover 44%; }
+    .block { animation: block linear both; animation-timeline: --art; animation-range: cover 34% cover 46%; }
+
+    .more-grid svg { animation: star-in linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; transition: transform 0.4s ease-out; }
+
+    .panel h2 { view-timeline: --h2; }
+    .panel h2::before { animation: heading-star linear both; animation-timeline: --h2; animation-range: cover 4% cover 22%; }
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .more-grid li:hover svg { transform: rotate(90deg) scale(1.12); }
+}
+@keyframes bell { 0%, 100% { rotate: 0deg; } 20% { rotate: 18deg; } 40% { rotate: -15deg; } 60% { rotate: 10deg; } 80% { rotate: -5deg; } }
+@keyframes due { 0%, 100% { fill-opacity: 0.16; } 50% { fill-opacity: 0.5; } }
+@keyframes line-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes light { from { opacity: 0.12; } }
+@keyframes fly { 0% { opacity: 0; translate: 0 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; translate: 70px -17.5px; } }
+@keyframes stop { 0% { opacity: 0; translate: 0 0; } 15% { opacity: 1; } 70% { opacity: 1; translate: 20px 12px; } 100% { opacity: 0; translate: 20px 12px; } }
+@keyframes block { 0%, 100% { stroke-opacity: 0.7; } 50% { stroke-opacity: 1; stroke: #F2F4F8; } }
+@keyframes star-in { from { opacity: 0; rotate: -120deg; scale: 0.4; } }
+@keyframes heading-star { 0% { opacity: 0.25; scale: 0.3; rotate: -90deg; } 70% { opacity: 1; scale: 1.4; } 100% { scale: 1; rotate: 0deg; } }
+
+/* Pause motion and browsers without :has() show every drawing finished. */
+body:has(.pause-input:checked) :is(.bell, .due, .tl-line, .cl, .tl-star, .tl-years, .fly, .stop, .block, .more-grid svg, .galaxy .star, .galaxy .line),
+body:has(.pause-input:checked) .panel h2::before {
+  animation: none;
+}
+body:has(.pause-input:checked) .stars.near { animation-play-state: paused; }
+@supports not selector(:has(*)) {
+  .bell, .due, .tl-line, .cl, .tl-star, .tl-years, .fly, .stop, .block, .more-grid svg, .panel h2::before { animation: none !important; }
+}
+
+/* Record stars look and turn like the app's: a wireframe gem raised to a front and back point, seen from 22 degrees above, turning about once every 14 seconds on its own leaning axis. Each flat layer (the outline and one plane per pair of spokes) turns in 3D with its own transform; browsers draw the result straight on, as the app does. Reduce Motion and browsers without :has() show the app's rest pose; Pause motion stops each star where it is. Chrome styles the copies inside <use> without their ancestors, so no layer rule names an ancestor and Pause motion reaches the layers through an inherited custom property. */
+.gl { transform: rotateX(22deg) rotate(var(--phi, 0deg)) var(--m, scale(1)); }
+.gs { --m: rotate(-90deg) rotateX(90deg); }
+.r36 { --phi: 36deg; }
+.r45 { --phi: 45deg; }
+.r72 { --phi: 72deg; }
+.r90 { --phi: 90deg; }
+.r108 { --phi: 108deg; }
+.r135 { --phi: 135deg; }
+.r144 { --phi: 144deg; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .gl { animation: var(--turn) var(--dur, 14s) linear var(--delay, 0s) infinite var(--turn-state, running); }
+  @keyframes turn-1 { to { rotate: 0.347 0.827 0.441 360deg; } }
+  .v1 { --turn: turn-1; --dur: 14s; --delay: -7s; }
+  @keyframes turn-2 { to { rotate: -0.45 0.76 0.469 -360deg; } }
+  .v2 { --turn: turn-2; --dur: 12s; --delay: -19s; }
+  @keyframes turn-3 { to { rotate: 0.2 0.954 0.224 360deg; } }
+  .v3 { --turn: turn-3; --dur: 16s; --delay: -31s; }
+  @keyframes turn-4 { to { rotate: -0.302 0.952 0.059 -360deg; } }
+  .v4 { --turn: turn-4; --dur: 13s; --delay: -11s; }
+  @keyframes turn-5 { to { rotate: 0.555 0.673 0.489 360deg; } }
+  .v5 { --turn: turn-5; --dur: 15s; --delay: -41s; }
+  @keyframes turn-6 { to { rotate: -0.1 0.88 0.464 -360deg; } }
+  .v6 { --turn: turn-6; --dur: 11s; --delay: -27s; }
+  body:has(.pause-input:checked) { --turn-state: paused; }
+}
+
+@supports not selector(:has(*)) {
+  .gl { animation: none !important; }
+}

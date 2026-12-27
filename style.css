@@ -699,8 +699,29 @@ nav a[aria-current="page"] {
   clip-path: polygon(50% 0, 100% 16%, 100% 52%, 50% 100%, 0 52%, 0 16%);
 }
 
-.summary > :last-child {
+.summary > :last-child,
+.beta-note > :last-child {
   margin-bottom: 0;
+}
+
+.beta-note {
+  background: var(--tint);
+  border-radius: 16px;
+  padding: 0.875rem var(--inset);
+  margin: 1.25rem 0;
+}
+
+.hero .beta-note {
+  margin: 0.875rem 0 0;
+  background: rgba(17, 26, 44, 0.85);
+  border: 1px solid var(--card-line);
+  color: var(--sky-secondary);
+  font-size: 0.9412rem;
+  text-shadow: none;
+}
+
+.hero .beta-note strong {
+  color: var(--sky-text);
 }
 
 /* "On this page": a closed list under the summary; where the page has room for the column and a 15rem list beside it, it moves beside the panel and stays in view while you read. */
@@ -1066,6 +1087,8 @@ body:has(.pause-input:checked) .reveal {
   .intro,
   .eyebrow,
   .trust li,
+  .hero .beta-note,
+  .hero .beta-note strong,
   .btn,
   .btn.primary,
   .btn.ghost,

@@ -1231,107 +1231,7 @@ body:has(.pause-input:checked) .reveal {
   }
 }
 
-/* The guide star on the move: CSS only, no script. A small fixed star fades in once the hero scrolls away and sways down the right edge as the page scrolls. While the reader stays, it blinks, glances and hops with a twirl on cycles of 6.1, 9.7 and 13.3 seconds, which rarely line up. Taps pass through it. Reduce Motion, print and browsers without scroll-driven animations (Safari before 26) never show it; Pause motion stops it. */
-.guide {
-  display: none;
-}
-
-@supports (animation-timeline: scroll()) {
-  @media screen and (prefers-reduced-motion: no-preference) {
-    .guide {
-      display: block;
-      position: fixed;
-      top: 0;
-      right: 4px;
-      width: 38px;
-      height: 38px;
-      z-index: 3;
-      pointer-events: none;
-      opacity: 0;
-      animation: guide-fade linear both;
-      animation-timeline: scroll(root);
-      animation-range: 40vh 90vh;
-    }
-
-    .guide-path {
-      width: 100%;
-      height: 100%;
-      animation: guide-path linear both;
-      animation-timeline: scroll(root);
-    }
-
-    .guide-hop {
-      width: 100%;
-      height: 100%;
-      animation: guide-hop 13.3s ease-in-out infinite;
-    }
-
-    .guide svg {
-      display: block;
-      overflow: visible;
-    }
-
-    .guide-rays {
-      transform-box: view-box;
-      animation: guide-rays linear both;
-      animation-timeline: scroll(root);
-    }
-
-    .guide-eyes {
-      animation: guide-eyes linear both;
-      animation-timeline: scroll(root);
-    }
-
-    .guide-look {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: guide-blink 6.1s infinite, guide-glance 9.7s ease-in-out infinite;
-    }
-
-    /* On wide screens the star travels in the margin beside the reading column. */
-    @container (min-width: 52rem) {
-      .guide {
-        right: auto;
-        left: calc(50% + var(--column) / 2 + 1.5rem);
-        width: 52px;
-        height: 52px;
-      }
-    }
-
-    body:has(.pause-input:checked) .guide * {
-      animation-play-state: paused;
-    }
-  }
-}
-
-@supports not selector(:has(*)) {
-  .guide {
-    display: none !important;
-  }
-}
-
-@keyframes guide-fade {
-  to { opacity: 1; }
-}
-
-@keyframes guide-path {
-  0% { transform: translate(0, 20vh); }
-  25% { transform: translate(-14px, 35vh); }
-  50% { transform: translate(0, 50vh); }
-  75% { transform: translate(-14px, 65vh); }
-  100% { transform: translate(0, 80vh); }
-}
-
-@keyframes guide-rays {
-  to { transform: rotate(360deg); }
-}
-
-/* It looks down the page while it travels, then up at the reader at the end. */
-@keyframes guide-eyes {
-  0%, 85% { transform: translate(0, 3px); }
-  100% { transform: translate(0, -2px); }
-}
-
+/* The guide star at each section: CSS only, no script. It stops at each section title as the reader scrolls or follows a section link, hops there in 0.8 seconds, and draws a line of light under the title to a gold star at the other end. On wide screens, the On this page list also marks the current section. With Reduce Motion or Pause motion on, the star and its line appear in place with no movement. Browsers without scroll-driven animations, anchor positioning or :has(), and printed pages, hide the guide star and its line. */
 @keyframes guide-blink {
   0%, 94%, 100% { transform: scaleY(1); }
   97% { transform: scaleY(0.1); }
@@ -1342,10 +1242,300 @@ body:has(.pause-input:checked) .reveal {
   68%, 80% { translate: -4px 0; }
 }
 
-@keyframes guide-hop {
-  0%, 88%, 100% { transform: translateY(0) rotate(0); }
-  93% { transform: translateY(-14px) rotate(180deg); }
-  97% { transform: translateY(0) rotate(360deg); }
+.gstar,
+.gline {
+  display: none;
+}
+
+@property --n { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --t { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --seen { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --at { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --draw { syntax: "<number>"; inherits: true; initial-value: 2; }
+
+@keyframes seen { from, to { --seen: 1; } }
+@keyframes n1 { from, to { --n: 1; } }
+@keyframes hop1 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw1 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n2 { from, to { --n: 2; } }
+@keyframes hop2 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw2 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n3 { from, to { --n: 3; } }
+@keyframes hop3 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw3 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n4 { from, to { --n: 4; } }
+@keyframes hop4 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw4 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n5 { from, to { --n: 5; } }
+@keyframes hop5 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw5 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n6 { from, to { --n: 6; } }
+@keyframes hop6 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw6 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n7 { from, to { --n: 7; } }
+@keyframes hop7 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw7 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n8 { from, to { --n: 8; } }
+@keyframes hop8 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw8 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n9 { from, to { --n: 9; } }
+@keyframes hop9 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw9 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n10 { from, to { --n: 10; } }
+@keyframes hop10 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw10 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n11 { from, to { --n: 11; } }
+@keyframes hop11 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw11 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n12 { from, to { --n: 12; } }
+@keyframes hop12 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw12 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n13 { from, to { --n: 13; } }
+@keyframes hop13 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw13 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n14 { from, to { --n: 14; } }
+@keyframes hop14 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw14 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n15 { from, to { --n: 15; } }
+@keyframes hop15 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw15 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n16 { from, to { --n: 16; } }
+@keyframes hop16 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw16 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+@keyframes n17 { from, to { --n: 17; } }
+@keyframes hop17 { 0% { translate: 0 0; rotate: 0deg; scale: 1; } 38% { translate: 10px -30px; rotate: 40deg; scale: 1.15; } 60% { translate: 14px -34px; rotate: 200deg; scale: 1.35; } 86% { translate: 0 0; rotate: 360deg; scale: 1.18 .82; } 100% { translate: 0 0; rotate: 360deg; scale: 1; } }
+@keyframes draw17 { 0%, 42% { --draw: 0; } 70% { --draw: 1; } 90% { --draw: 2.2; } 100% { --draw: 2; } }
+
+.home {
+  position: relative;
+}
+
+:is(.panel h3, .home > section > h2) {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+}
+
+:is(.panel h3, .home > section > h2)::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--star);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+.home > section > h2 {
+  gap: 0.625rem;
+}
+
+.home > section > h2::before {
+  width: 12px;
+  height: 12px;
+  background: var(--gold);
+}
+
+@supports (animation-timeline: view()) and (top: anchor(center)) {
+  .c3 { timeline-scope: --s1, --s2, --s3, --pick; --n: 1; --at: calc(var(--seen) * var(--t) + (1 - var(--seen)) * var(--n)); animation: n1 linear forwards, n2 linear forwards, n2 linear forwards, n3 linear forwards, n3 linear forwards, seen linear; animation-timeline: --s1, --s2, scroll(root), --s3, scroll(root), --pick; animation-range: cover 55vh cover 100%, cover 55vh cover 100%, calc(100% - 88px) 100%, cover 55vh cover 100%, calc(100% - 8px) 100%, cover 25vh exit 50%; }
+  .c11 { timeline-scope: --s1, --s2, --s3, --s4, --s5, --s6, --s7, --s8, --s9, --s10, --s11, --pick; --n: 1; --at: calc(var(--seen) * var(--t) + (1 - var(--seen)) * var(--n)); animation: n1 linear forwards, n2 linear forwards, n3 linear forwards, n4 linear forwards, n5 linear forwards, n6 linear forwards, n7 linear forwards, n7 linear forwards, n8 linear forwards, n8 linear forwards, n9 linear forwards, n9 linear forwards, n10 linear forwards, n10 linear forwards, n11 linear forwards, n11 linear forwards, seen linear; animation-timeline: --s1, --s2, --s3, --s4, --s5, --s6, --s7, scroll(root), --s8, scroll(root), --s9, scroll(root), --s10, scroll(root), --s11, scroll(root), --pick; animation-range: cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, calc(100% - 328px) 100%, cover 55vh cover 100%, calc(100% - 248px) 100%, cover 55vh cover 100%, calc(100% - 168px) 100%, cover 55vh cover 100%, calc(100% - 88px) 100%, cover 55vh cover 100%, calc(100% - 8px) 100%, cover 25vh exit 50%; }
+  .c13 { timeline-scope: --s1, --s2, --s3, --s4, --s5, --s6, --s7, --s8, --s9, --s10, --s11, --s12, --s13, --pick; --n: 1; --at: calc(var(--seen) * var(--t) + (1 - var(--seen)) * var(--n)); animation: n1 linear forwards, n2 linear forwards, n3 linear forwards, n4 linear forwards, n5 linear forwards, n6 linear forwards, n7 linear forwards, n8 linear forwards, n9 linear forwards, n9 linear forwards, n10 linear forwards, n10 linear forwards, n11 linear forwards, n11 linear forwards, n12 linear forwards, n12 linear forwards, n13 linear forwards, n13 linear forwards, seen linear; animation-timeline: --s1, --s2, --s3, --s4, --s5, --s6, --s7, --s8, --s9, scroll(root), --s10, scroll(root), --s11, scroll(root), --s12, scroll(root), --s13, scroll(root), --pick; animation-range: cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, calc(100% - 328px) 100%, cover 55vh cover 100%, calc(100% - 248px) 100%, cover 55vh cover 100%, calc(100% - 168px) 100%, cover 55vh cover 100%, calc(100% - 88px) 100%, cover 55vh cover 100%, calc(100% - 8px) 100%, cover 25vh exit 50%; }
+  .c17 { timeline-scope: --s1, --s2, --s3, --s4, --s5, --s6, --s7, --s8, --s9, --s10, --s11, --s12, --s13, --s14, --s15, --s16, --s17, --pick; --n: 1; --at: calc(var(--seen) * var(--t) + (1 - var(--seen)) * var(--n)); animation: n1 linear forwards, n2 linear forwards, n3 linear forwards, n4 linear forwards, n5 linear forwards, n6 linear forwards, n7 linear forwards, n8 linear forwards, n9 linear forwards, n10 linear forwards, n11 linear forwards, n12 linear forwards, n13 linear forwards, n13 linear forwards, n14 linear forwards, n14 linear forwards, n15 linear forwards, n15 linear forwards, n16 linear forwards, n16 linear forwards, n17 linear forwards, n17 linear forwards, seen linear; animation-timeline: --s1, --s2, --s3, --s4, --s5, --s6, --s7, --s8, --s9, --s10, --s11, --s12, --s13, scroll(root), --s14, scroll(root), --s15, scroll(root), --s16, scroll(root), --s17, scroll(root), --pick; animation-range: cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, cover 55vh cover 100%, calc(100% - 328px) 100%, cover 55vh cover 100%, calc(100% - 248px) 100%, cover 55vh cover 100%, calc(100% - 168px) 100%, cover 55vh cover 100%, calc(100% - 88px) 100%, cover 55vh cover 100%, calc(100% - 8px) 100%, cover 25vh exit 50%; }
+
+  .panel > :nth-child(1 of h2, h3, .qa) { view-timeline: --s1, --h2; --mine: --a1; --tie: --b1; }
+  .panel > :nth-child(1 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s1, --h2, --pick; }
+  .panel:has(> :nth-child(1 of h2, h3, .qa):target, > :nth-child(1 of h2, h3, .qa) > h3:target) { --t: 1; }
+  .panel > :nth-child(2 of h2, h3, .qa) { view-timeline: --s2, --h2; --mine: --a2; --tie: --b2; }
+  .panel > :nth-child(2 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s2, --h2, --pick; }
+  .panel:has(> :nth-child(2 of h2, h3, .qa):target, > :nth-child(2 of h2, h3, .qa) > h3:target) { --t: 2; }
+  .panel > :nth-child(3 of h2, h3, .qa) { view-timeline: --s3, --h2; --mine: --a3; --tie: --b3; }
+  .panel > :nth-child(3 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s3, --h2, --pick; }
+  .panel:has(> :nth-child(3 of h2, h3, .qa):target, > :nth-child(3 of h2, h3, .qa) > h3:target) { --t: 3; }
+  .panel > :nth-child(4 of h2, h3, .qa) { view-timeline: --s4, --h2; --mine: --a4; --tie: --b4; }
+  .panel > :nth-child(4 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s4, --h2, --pick; }
+  .panel:has(> :nth-child(4 of h2, h3, .qa):target, > :nth-child(4 of h2, h3, .qa) > h3:target) { --t: 4; }
+  .panel > :nth-child(5 of h2, h3, .qa) { view-timeline: --s5, --h2; --mine: --a5; --tie: --b5; }
+  .panel > :nth-child(5 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s5, --h2, --pick; }
+  .panel:has(> :nth-child(5 of h2, h3, .qa):target, > :nth-child(5 of h2, h3, .qa) > h3:target) { --t: 5; }
+  .panel > :nth-child(6 of h2, h3, .qa) { view-timeline: --s6, --h2; --mine: --a6; --tie: --b6; }
+  .panel > :nth-child(6 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s6, --h2, --pick; }
+  .panel:has(> :nth-child(6 of h2, h3, .qa):target, > :nth-child(6 of h2, h3, .qa) > h3:target) { --t: 6; }
+  .panel > :nth-child(7 of h2, h3, .qa) { view-timeline: --s7, --h2; --mine: --a7; --tie: --b7; }
+  .panel > :nth-child(7 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s7, --h2, --pick; }
+  .panel:has(> :nth-child(7 of h2, h3, .qa):target, > :nth-child(7 of h2, h3, .qa) > h3:target) { --t: 7; }
+  .panel > :nth-child(8 of h2, h3, .qa) { view-timeline: --s8, --h2; --mine: --a8; --tie: --b8; }
+  .panel > :nth-child(8 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s8, --h2, --pick; }
+  .panel:has(> :nth-child(8 of h2, h3, .qa):target, > :nth-child(8 of h2, h3, .qa) > h3:target) { --t: 8; }
+  .panel > :nth-child(9 of h2, h3, .qa) { view-timeline: --s9, --h2; --mine: --a9; --tie: --b9; }
+  .panel > :nth-child(9 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s9, --h2, --pick; }
+  .panel:has(> :nth-child(9 of h2, h3, .qa):target, > :nth-child(9 of h2, h3, .qa) > h3:target) { --t: 9; }
+  .panel > :nth-child(10 of h2, h3, .qa) { view-timeline: --s10, --h2; --mine: --a10; --tie: --b10; }
+  .panel > :nth-child(10 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s10, --h2, --pick; }
+  .panel:has(> :nth-child(10 of h2, h3, .qa):target, > :nth-child(10 of h2, h3, .qa) > h3:target) { --t: 10; }
+  .panel > :nth-child(11 of h2, h3, .qa) { view-timeline: --s11, --h2; --mine: --a11; --tie: --b11; }
+  .panel > :nth-child(11 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s11, --h2, --pick; }
+  .panel:has(> :nth-child(11 of h2, h3, .qa):target, > :nth-child(11 of h2, h3, .qa) > h3:target) { --t: 11; }
+  .panel > :nth-child(12 of h2, h3, .qa) { view-timeline: --s12, --h2; --mine: --a12; --tie: --b12; }
+  .panel > :nth-child(12 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s12, --h2, --pick; }
+  .panel:has(> :nth-child(12 of h2, h3, .qa):target, > :nth-child(12 of h2, h3, .qa) > h3:target) { --t: 12; }
+  .panel > :nth-child(13 of h2, h3, .qa) { view-timeline: --s13, --h2; --mine: --a13; --tie: --b13; }
+  .panel > :nth-child(13 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s13, --h2, --pick; }
+  .panel:has(> :nth-child(13 of h2, h3, .qa):target, > :nth-child(13 of h2, h3, .qa) > h3:target) { --t: 13; }
+  .panel > :nth-child(14 of h2, h3, .qa) { view-timeline: --s14, --h2; --mine: --a14; --tie: --b14; }
+  .panel > :nth-child(14 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s14, --h2, --pick; }
+  .panel:has(> :nth-child(14 of h2, h3, .qa):target, > :nth-child(14 of h2, h3, .qa) > h3:target) { --t: 14; }
+  .panel > :nth-child(15 of h2, h3, .qa) { view-timeline: --s15, --h2; --mine: --a15; --tie: --b15; }
+  .panel > :nth-child(15 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s15, --h2, --pick; }
+  .panel:has(> :nth-child(15 of h2, h3, .qa):target, > :nth-child(15 of h2, h3, .qa) > h3:target) { --t: 15; }
+  .panel > :nth-child(16 of h2, h3, .qa) { view-timeline: --s16, --h2; --mine: --a16; --tie: --b16; }
+  .panel > :nth-child(16 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s16, --h2, --pick; }
+  .panel:has(> :nth-child(16 of h2, h3, .qa):target, > :nth-child(16 of h2, h3, .qa) > h3:target) { --t: 16; }
+  .panel > :nth-child(17 of h2, h3, .qa) { view-timeline: --s17, --h2; --mine: --a17; --tie: --b17; }
+  .panel > :nth-child(17 of h2, h3, .qa):is(:target, :has(> h3:target)) { view-timeline: --s17, --h2, --pick; }
+  .panel:has(> :nth-child(17 of h2, h3, .qa):target, > :nth-child(17 of h2, h3, .qa) > h3:target) { --t: 17; }
+
+  .home #apps { view-timeline: --s1, --h2; --mine: --a1; --tie: --b1; }
+  .home #more { view-timeline: --s2, --h2; --mine: --a2; --tie: --b2; }
+  .home #contact { view-timeline: --s3, --h2; --mine: --a3; --tie: --b3; }
+  .home #apps:target { view-timeline: --s1, --h2, --pick; }
+  .home #more:target { view-timeline: --s2, --h2, --pick; }
+  .home #contact:target { view-timeline: --s3, --h2, --pick; }
+  .home:has(#apps:target) { --t: 1; }
+  .home:has(#more:target) { --t: 2; }
+  .home:has(#contact:target) { --t: 3; }
+
+  :is(.panel :is(h2, h3), .home > section > h2)::before { anchor-name: var(--mine); }
+  :is(.panel :is(h2, h3), .home > section > h2) { anchor-name: var(--tie); scroll-margin-top: 2.75rem; }
+
+  .gstar,
+  .gline {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .gstar {
+    z-index: 3;
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    transition: top 0.48s cubic-bezier(0.4, 0, 0.2, 1), left 0.48s;
+  }
+
+  .gstar svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ghop {
+    animation: 0.8s linear both;
+  }
+
+  .glook {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: guide-blink 6.1s infinite, guide-glance 9.7s ease-in-out infinite;
+  }
+
+  .gline {
+    z-index: 2;
+    height: 0;
+    animation: 1.6s ease-out both;
+  }
+
+  .gline i {
+    position: absolute;
+    left: 22px;
+    right: 16px;
+    top: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(to right, #f6c569, rgb(246 197 105 / 0.35));
+    transform: scaleX(clamp(0, var(--draw), 1));
+    transform-origin: 0 50%;
+  }
+
+  .gline svg {
+    position: absolute;
+    right: 4px;
+    top: -11px;
+    width: 24px;
+    height: 24px;
+    fill: var(--star);
+    transform: scale(clamp(0, var(--draw) - 1, 1.2));
+  }
+
+  .home .gline svg {
+    fill: var(--gold);
+  }
+
+  @container style(--at: 1) { .gstar { top: anchor(--a1 center); left: anchor(--a1 center); } .gline { top: anchor(--b1 bottom); left: anchor(--b1 left); width: min(20rem, anchor-size(--b1 width)); animation-name: draw1; } .ghop { animation-name: hop1; } }
+  @container style(--at: 2) { .gstar { top: anchor(--a2 center); left: anchor(--a2 center); } .gline { top: anchor(--b2 bottom); left: anchor(--b2 left); width: min(20rem, anchor-size(--b2 width)); animation-name: draw2; } .ghop { animation-name: hop2; } }
+  @container style(--at: 3) { .gstar { top: anchor(--a3 center); left: anchor(--a3 center); } .gline { top: anchor(--b3 bottom); left: anchor(--b3 left); width: min(20rem, anchor-size(--b3 width)); animation-name: draw3; } .ghop { animation-name: hop3; } }
+  @container style(--at: 4) { .gstar { top: anchor(--a4 center); left: anchor(--a4 center); } .gline { top: anchor(--b4 bottom); left: anchor(--b4 left); width: min(20rem, anchor-size(--b4 width)); animation-name: draw4; } .ghop { animation-name: hop4; } }
+  @container style(--at: 5) { .gstar { top: anchor(--a5 center); left: anchor(--a5 center); } .gline { top: anchor(--b5 bottom); left: anchor(--b5 left); width: min(20rem, anchor-size(--b5 width)); animation-name: draw5; } .ghop { animation-name: hop5; } }
+  @container style(--at: 6) { .gstar { top: anchor(--a6 center); left: anchor(--a6 center); } .gline { top: anchor(--b6 bottom); left: anchor(--b6 left); width: min(20rem, anchor-size(--b6 width)); animation-name: draw6; } .ghop { animation-name: hop6; } }
+  @container style(--at: 7) { .gstar { top: anchor(--a7 center); left: anchor(--a7 center); } .gline { top: anchor(--b7 bottom); left: anchor(--b7 left); width: min(20rem, anchor-size(--b7 width)); animation-name: draw7; } .ghop { animation-name: hop7; } }
+  @container style(--at: 8) { .gstar { top: anchor(--a8 center); left: anchor(--a8 center); } .gline { top: anchor(--b8 bottom); left: anchor(--b8 left); width: min(20rem, anchor-size(--b8 width)); animation-name: draw8; } .ghop { animation-name: hop8; } }
+  @container style(--at: 9) { .gstar { top: anchor(--a9 center); left: anchor(--a9 center); } .gline { top: anchor(--b9 bottom); left: anchor(--b9 left); width: min(20rem, anchor-size(--b9 width)); animation-name: draw9; } .ghop { animation-name: hop9; } }
+  @container style(--at: 10) { .gstar { top: anchor(--a10 center); left: anchor(--a10 center); } .gline { top: anchor(--b10 bottom); left: anchor(--b10 left); width: min(20rem, anchor-size(--b10 width)); animation-name: draw10; } .ghop { animation-name: hop10; } }
+  @container style(--at: 11) { .gstar { top: anchor(--a11 center); left: anchor(--a11 center); } .gline { top: anchor(--b11 bottom); left: anchor(--b11 left); width: min(20rem, anchor-size(--b11 width)); animation-name: draw11; } .ghop { animation-name: hop11; } }
+  @container style(--at: 12) { .gstar { top: anchor(--a12 center); left: anchor(--a12 center); } .gline { top: anchor(--b12 bottom); left: anchor(--b12 left); width: min(20rem, anchor-size(--b12 width)); animation-name: draw12; } .ghop { animation-name: hop12; } }
+  @container style(--at: 13) { .gstar { top: anchor(--a13 center); left: anchor(--a13 center); } .gline { top: anchor(--b13 bottom); left: anchor(--b13 left); width: min(20rem, anchor-size(--b13 width)); animation-name: draw13; } .ghop { animation-name: hop13; } }
+  @container style(--at: 14) { .gstar { top: anchor(--a14 center); left: anchor(--a14 center); } .gline { top: anchor(--b14 bottom); left: anchor(--b14 left); width: min(20rem, anchor-size(--b14 width)); animation-name: draw14; } .ghop { animation-name: hop14; } }
+  @container style(--at: 15) { .gstar { top: anchor(--a15 center); left: anchor(--a15 center); } .gline { top: anchor(--b15 bottom); left: anchor(--b15 left); width: min(20rem, anchor-size(--b15 width)); animation-name: draw15; } .ghop { animation-name: hop15; } }
+  @container style(--at: 16) { .gstar { top: anchor(--a16 center); left: anchor(--a16 center); } .gline { top: anchor(--b16 bottom); left: anchor(--b16 left); width: min(20rem, anchor-size(--b16 width)); animation-name: draw16; } .ghop { animation-name: hop16; } }
+  @container style(--at: 17) { .gstar { top: anchor(--a17 center); left: anchor(--a17 center); } .gline { top: anchor(--b17 bottom); left: anchor(--b17 left); width: min(20rem, anchor-size(--b17 width)); animation-name: draw17; } .ghop { animation-name: hop17; } }
+
+  @container (min-width: 58.5rem) {
+    @container style(--at: 1) or style(--at: 2) or style(--at: 3) or style(--at: 4) or style(--at: 5) or style(--at: 6) or style(--at: 7) or style(--at: 8) or style(--at: 9) { .c17 .toc li:nth-child(1) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 10) { .c17 .toc li:nth-child(2) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 11) { .c17 .toc li:nth-child(3) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 12) { .c17 .toc li:nth-child(4) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 13) { .c17 .toc li:nth-child(5) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 14) { .c17 .toc li:nth-child(6) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 15) { .c17 .toc li:nth-child(7) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 16) { .c17 .toc li:nth-child(8) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 17) { .c17 .toc li:nth-child(9) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 1) { .c11 .toc li:nth-child(1) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 2) { .c11 .toc li:nth-child(2) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 3) { .c11 .toc li:nth-child(3) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 4) { .c11 .toc li:nth-child(4) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 5) { .c11 .toc li:nth-child(5) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 6) { .c11 .toc li:nth-child(6) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 7) { .c11 .toc li:nth-child(7) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 8) { .c11 .toc li:nth-child(8) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 9) { .c11 .toc li:nth-child(9) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 10) { .c11 .toc li:nth-child(10) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+    @container style(--at: 11) { .c11 .toc li:nth-child(11) a { font-weight: 600; padding-left: 1.75rem; background: url("sky/title-star.svg") 0.4rem 50% / 14px no-repeat; } }
+  }
+
+  @container style(--at: 3) or style(--at: 4) or style(--at: 5) or style(--at: 6) or style(--at: 7) or style(--at: 8) or style(--at: 9) or style(--at: 10) or style(--at: 11) or style(--at: 12) or style(--at: 13) { .c13 .gline svg { width: 18px; height: 18px; top: -9px; right: 7px; } .c13 .gline i { top: -1px; } }
+  @container style(--at: 2) or style(--at: 3) or style(--at: 4) or style(--at: 5) or style(--at: 6) or style(--at: 7) or style(--at: 8) or style(--at: 9) { .c17 .gline svg { width: 18px; height: 18px; top: -9px; right: 7px; } .c17 .gline i { top: -1px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gstar { transition: none; }
+    .gline, .ghop, .glook { animation: none !important; }
+  }
+
+  body:has(.pause-input:checked) .gstar {
+    transition: none;
+  }
+
+  body:has(.pause-input:checked) :is(.gline, .ghop, .glook) {
+    animation: none !important;
+  }
+
+  @media print {
+    .gstar, .gline { display: none; }
+  }
+}
+
+@supports not selector(:has(*)) {
+  .gstar, .gline {
+    display: none !important;
+  }
 }
 
 /* ===== Scroll and tap motion ===== */
@@ -1397,8 +1587,10 @@ html:has(.pause-input:checked) { scroll-behavior: auto; }
 
     .more-grid svg { animation: star-in linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; transition: transform 0.4s ease-out; }
 
-    .panel h2 { view-timeline: --h2; }
-    .panel h2::before { animation: heading-star linear both; animation-timeline: --h2; animation-range: cover 4% cover 22%; }
+    .qa h3 { view-timeline: --h2; }
+    .panel h2::before,
+    .panel h3::before,
+    .home > section > h2::before { animation: heading-star linear both; animation-timeline: --h2; animation-range: cover 4% cover 22%; }
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -1416,12 +1608,12 @@ html:has(.pause-input:checked) { scroll-behavior: auto; }
 
 /* Pause motion and browsers without :has() show every drawing finished. */
 body:has(.pause-input:checked) :is(.bell, .due, .tl-line, .cl, .tl-star, .tl-years, .fly, .stop, .block, .more-grid svg),
-body:has(.pause-input:checked) .panel h2::before {
+body:has(.pause-input:checked) :is(.panel h2, .panel h3, .home > section > h2)::before {
   animation: none;
 }
 body:has(.pause-input:checked) .stars.near { animation-play-state: paused; }
 @supports not selector(:has(*)) {
-  .bell, .due, .tl-line, .cl, .tl-star, .tl-years, .fly, .stop, .block, .more-grid svg, .panel h2::before { animation: none !important; }
+  .bell, .due, .tl-line, .cl, .tl-star, .tl-years, .fly, .stop, .block, .more-grid svg, .panel h2::before, .panel h3::before, .home > section > h2::before { animation: none !important; }
 }
 
 /* Record stars look and turn like the app's: a wireframe gem raised to a front and back point, seen from 22 degrees above, turning about once every 14 seconds on its own leaning axis. Each flat layer (the outline and one plane per pair of spokes) turns in 3D with its own transform; browsers draw the result straight on, as the app does. Reduce Motion and browsers without :has() show the app's rest pose; Pause motion stops each star where it is. Chrome styles the copies inside <use> without their ancestors, so no layer rule names an ancestor and Pause motion reaches the layers through an inherited custom property. */
